@@ -230,12 +230,16 @@ def _process_bb_order(df: pd.DataFrame) -> dict:
 def _process_flipkart_order(df: pd.DataFrame) -> dict:
     """Process FlipKart vendor purchase order"""
     po_number = df.iloc[0, 1]
-    # Version 1
-    # po_date = parse_date(df.iloc[0, 23], df.iloc[0, 24])
 
-    # Version 2
-    po_date = parse_date(df.iloc[0, 23], df.iloc[0, 24])
-    po_expiry = parse_date(df.iloc[0, 19], df.iloc[0, 20])
+    # Flipkart shifts header columns between layouts, so read the cell next
+    # to each label instead of a fixed position.
+    labels = [str(v).strip().lower() for v in df.iloc[0]]
+
+    def value_after(label: str):
+        return df.iloc[0, labels.index(label) + 1] if label in labels else None
+
+    po_date = parse_date(value_after("order date"))
+    po_expiry = parse_date(value_after("po expiry"))
 
     customer_address = df.iloc[3, 2]
     customer_name = df.iloc[1, 1]
